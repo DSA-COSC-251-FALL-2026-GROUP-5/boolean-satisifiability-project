@@ -174,7 +174,7 @@ class KColoring {
 
   public static void main(String[] args) {
     Graph graph = KColoring.parseGraph("dataset/cambodia.txt");
-    String[] myColors = { "R", "G", "B"};
+    String[] myColors = { "R", "G", "B", "Y"};
     KColoring kcoloring = new KColoring(myColors, graph);
     CNF cnf = kcoloring.toSat();
     /*
@@ -195,7 +195,7 @@ class KColoring {
     System.out.printf("time taken: %d\r\n", endTime - startTime);
     System.out.println(result);
     // System.out.println(kcoloring.satAssignmentToSolution(result));
-    //Graph coloredGraph = kcoloring.satAssignmentToSolution(result);
-    //System.out.println(coloredGraph.asFileContent());
+    Graph coloredGraph = kcoloring.satAssignmentToSolution(result);
+    System.out.println(coloredGraph.asFileContent());
   }
 }

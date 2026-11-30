@@ -236,7 +236,9 @@ class Sudoku{
   }
 
   public static void main(String[] args) {
-    String puzzleAsString = ".......6.4.18.35..97.5.4.1..9....1...857......1.4.57.....1...........358..3..7...";
+    //String puzzleAsString = ".....1.....59......9.258..........4...786...11.6..2.....9185..77..6..5......7.98.";
+    //String puzzleAsString = "...8....4..4...315......6....63..98...3..6...59.......67..93....39.4........5....";
+    String puzzleAsString = "........8.3...64...1....95..245.1...3...6...9.69.4..1.......6...4...3......8..132";
     Integer[] puzzle = Sudoku.puzzleStringToInteger(puzzleAsString);
     CNF sudokuAsSat = Sudoku.toSat(puzzle);
     //String sudokuAsDIMACS = DIMACS.toDIMACS(sudokuAsSat);

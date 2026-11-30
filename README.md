@@ -1,6 +1,22 @@
-# Usage
+# Links
 
-TODO: do write the usage
+- [GitHub link here](https://github.com/DSA-COSC-251-FALL-2026-GROUP-5/boolean-satisifiability-project)
+- [Video link]()
+
+# Programming language
+
+Java version:
+
+```
+❯ java --version
+openjdk 25.0.2 2026-01-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.2+10 (build 25.0.2+10-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.2+10 (build 25.0.2+10-LTS, mixed mode, sharing)
+```
+
+I believe it should be compatible with most `java` versions because we are using standard java libraries (no external dependencies).
+
+# Usage
 
 ## Building the program
 
@@ -9,6 +25,11 @@ We can build the program by using the `build` executable.
 ```
 ./build
 ```
+
+In the base directory of the project. 
+
+> [!NOTE]
+> On windows, make sure that `javac` is included in your PATH environmental variable, and run the command inside of the build script.
 
 ## Running the main program
 
@@ -20,13 +41,101 @@ Running using DPLL:
 ./run Main dpll ./dataset/uf50-218/uf50-01.cnf
 ```
 
+> [!NOTE]
+> On windows, make sure that `java` is included in your PATH environmental variable, and run the command inside of the `run` script.
+
 Running using bf:
 
 ```
 ./run Main bf ./dataset/uf20-91/uf20-01.cnf
 ```
 
-## Using the KISSAT wrapper
+The `Main` program accepts a CNF statement using the DIMAC CNF file. To use the brute force algorithm:
+
+```
+./run Main bf ../dataset/uf20-91/uf20-01.cnf
+```
+
+And to run it using the DPLL algorithm:
+
+```
+./run Main dpll ../dataset/uf20-91/uf20-01.cnf
+```
+
+Expected output for a simple dataset:
+
+```
+❯ ./run Main dpll ./dataset/custom/001xor.true.cnf 
+Expression: [[-1, 2], [1, -2]]
+variables: 2
+clauses: 2
+satisifiable: true
+assignment: [true, true]
+```
+
+## Custom input
+
+Custom input can be provided, either by constructing the CNF expression in the code explicit, or to write it as a custom CNF file and then pass it into program.
+
+Let's say that we want to evaluate:
+
+$$
+x_1 \land (x_2 \lor x_3) \land (\neg x_1 \lor x_2)
+$$
+
+We can express this as a `.cnf` file, let's say in `dataset/custom/010customInput.true.cnf`
+
+In that file, we can then store:
+
+```
+p cnf 3 3
+1 0
+2 3 0
+-1 2 0
+```
+
+And then we can run it:
+
+```
+❯ ./run Main bf ./dataset/custom/010customInput.true.cnf 
+Expression: [[1], [2, 3], [-1, 2]]
+variables: 3
+clauses: 3
+satisifiable: true
+assignment: [true, true, false]
+```
+
+Converting a graph coloring problem can be done as such:
+
+```java
+Graph graph = KColoring.parseGraph("dataset/cambodia.txt");
+String[] myColors = { "R", "G", "B", "Y" };
+KColoring kcoloring = new KColoring(myColors, graph);
+CNF cnf = kcoloring.toSat();
+Result result = DPLL.sat(cnf);
+Graph coloredGraph = kcoloring.satAssignmentToSolution(result);
+System.out.println(coloredGraph.asFileContent());
+```
+
+Some boilerplate code for k-coloring can be found in `src/KColoring.java` in the `main` function.
+
+Converting a Sudoku problem can be done as such:
+
+```java
+String puzzleAsString = ".......6.4.18.35..97.5.4.1..9....1...857......1.4.57.....1...........358..3..7...";
+Integer[] puzzle = Sudoku.puzzleStringToInteger(puzzleAsString);
+CNF sudokuAsSat = Sudoku.toSat(puzzle);
+Result result = DPLL.sat(sudokuAsSat);
+System.out.println(result);
+Integer[] solvedSudoku = Sudoku.satAssignmentToSolution(result);
+System.out.println(Sudoku.puzzleIntegerToString(solvedSudoku));
+```
+
+We generated the sudoku puzzles using [this site](https://qqwing.com/generate.html).
+
+Some boilerplate code for Sudoku can be found in `src/Sudoku.java` in the `main` function.
+
+# Using the KISSAT wrapper
 
 Make sure that you install `kissat` from [here](https://github.com/arminbiere/kissat/releases), find the binaries, and make sure that you have it in the PATH environmental variable (such that you can run the program from any working directory).
 
@@ -36,95 +145,3 @@ Result result = KISSAT.solve(path);
 System.out.println(result);
 ```
 
-# Brute force approach
-
-We naively try out every single possible assignment for the boolean expression. Therefore, if we have $n$ variables, we would have to search in the worst case for $2^n$ possible combinations.
-
-This approach works fine for the `uf-20-91` dataset (20 variables, thus, $2^20 = 1048576$ total assignments), which finishes in a finite amount of time (usually less than a second).
-
-For instance, for the `uf50-01.cnf` instance, the result is as such:
-
-```
-❯ time ./run Main dataset/uf20-91/uf20-01.cnf 
-Expression: [[4, -18, 19], [3, 18, -5], [-5, -8, -15], [-20, 7, -16], [10, -13, -7], [-12, -9, 17], [17, 19, 5], [-16, 9, 15], [11, -5, -14], [18, -10, 13], [-3, 11, 12], [
--6, -17, -8], [-18, 14, 1], [-19, -15, 10], [12, 18, -19], [-8, 4, 7], [-8, -9, 4], [7, 17, -15], [12, -7, -14], [-10, -11, 8], [2, -15, -11], [9, 6, 1], [-11, 20, -17], [9
-, -15, 13], [12, -7, -17], [-18, -2, 20], [20, 12, 4], [19, 11, 14], [-16, 18, -4], [-1, -17, -19], [-13, 15, 10], [-12, -14, -13], [12, -14, -7], [-7, 16, 10], [6, 10, 7],
- [20, 14, -16], [-19, 17, 11], [-7, 1, -20], [-5, 12, 15], [-4, -9, -13], [12, -11, -7], [-5, 19, -8], [1, 16, 17], [20, -14, -15], [13, -4, 10], [14, 7, 10], [-5, 9, 20], 
-[10, 1, -19], [-16, -15, -1], [16, 3, -11], [-15, -10, 4], [4, -15, -3], [-10, -16, 11], [-8, 12, -5], [14, -6, 12], [1, 6, 11], [-13, -5, -1], [-7, -2, 12], [1, -20, 19], 
-[-2, -13, -8], [15, 18, 4], [-11, 14, 9], [-6, -15, -2], [5, -12, -15], [-6, 17, 5], [-13, 5, -19], [20, -1, 14], [9, -17, 15], [-5, 19, -18], [-12, 8, -10], [-18, 14, -4],
- [15, -9, 13], [9, -5, -1], [10, -19, -14], [20, 9, 4], [-9, -2, 19], [-5, 13, -17], [2, -10, -18], [-18, 3, 11], [7, -9, 17], [-15, -6, -3], [-2, 3, -13], [12, 3, -2], [-2
-, -3, 17], [20, -15, -16], [-5, -17, -19], [-20, -18, 11], [-9, 1, -5], [-19, 9, 17], [12, -2, 17], [4, -16, -5]]
-variables: 20
-clauses: 91
-satisifiable: true
-assignment: [true, false, false, false, false, true, false, false, true, false, false, false, false, true, true, false, true, false, false, true]
-
-real    0m0.608s
-user    0m0.426s
-sys     0m0.075s
-```
-
-With a modern sat solver like `kissat` however, it over 100 times faster:
-
-```
-real    0m0.002s
-user    0m0.001s
-sys     0m0.001s
-```
-
-Now, the barrier is 50 variables. A bruteforce approach would require checking $2^50 = 1125899906842624$ different combinations, which on average, cannot be finished in a reasonable amount of time.
-
-Just for fun:
-
-```
-real    64m53.084s
-user    64m14.261s
-sys     0m25.699s
-```
-
-and on going... (program hasn't terminated at that point)
-
-However, with a state-of-the-art solver like `kissat`, it can still finish it relatively quickly:
-
-```
-real    0m0.004s
-user    0m0.002s
-sys     0m0.002s
-```
-
-Thus, if we perform some optimizations, we should be able to solve significantly bigger SAT instances.
-
-# DPLL
-
-In a nutshell:
-
-1. Perform unit propagation.
-
-2. Perform pure literal elimination.
-
-3. If an empty clause exists, return UNSAT.
-
-4. If no clauses remain, return SAT.
-
-5. Choose an unassigned variable.
-
-6. Branch and recursively solve.
-
-So here's what we have to figure out:
-
-- when we perform eliminations, do we create another expression? or do we do some kind of internal representation?
-- if we do an internal representation, we might loose track of what we have eliminated, thus performing redundant computation
-- the easiest way is to create another expression, however, if we're doing some kind of recursion and have to backtrack, this is going to consume a lot of memory
-
-- an internal representation can be a bit mask of what to consider, and I guess to backtrack we just keep a history of our eliminations before we make the recursive call
-
-
-# TODO
-
-- [x] write the DIMACS parser
-- [x] build some utils
-
-## Data structure
-
-- Expression is stored as a 2d array list
-- Assignment is one array list
