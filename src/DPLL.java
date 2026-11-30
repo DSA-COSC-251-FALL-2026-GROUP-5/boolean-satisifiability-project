@@ -3,7 +3,7 @@ import java.util.Arrays;
 
 class DPLL {
 
-  public static Boolean performUnitPropagation(CNF cnf, Boolean[] assignment, ArrayList<Integer> changes){
+  public static Boolean performUnitPropagation(CNF cnf, Boolean[] assignment, ArrayList<Integer> changes) {
     Boolean foundUnitLiteral = false;
     for (ArrayList<Integer> clause : cnf.expression) {
       // for every clause, we then loop to try and find a unit literal
@@ -52,7 +52,7 @@ class DPLL {
     return foundUnitLiteral;
   }
 
-  public static Boolean performPureLiteralElimination(CNF cnf, Boolean[] assignment, ArrayList<Integer> changes){
+  public static Boolean performPureLiteralElimination(CNF cnf, Boolean[] assignment, ArrayList<Integer> changes) {
     Boolean hasPureLiteral = false;
     // so pureLiterals will contain the following:
     // -1 if it's a pure literal of negative sign
@@ -70,32 +70,36 @@ class DPLL {
         Integer sign = Integer.signum(literal);
         // so what we consider as a pure literal is that:
         // - the literal is unassigned
-        // however, if the literal is assigned, and it makes teh clause satisifiable, then we reset the pureLiteral state to that when we haven't seen the clause
+        // however, if the literal is assigned, and it makes teh clause satisifiable,
+        // then we reset the pureLiteral state to that when we haven't seen the clause
         // if it's assigned to false though, just continue
-        if (assignment[sign*literal - 1] != null){
-          if (!(Util.signToBoolean.get(sign) ^ assignment[sign * literal - 1])){
-            // remember that a xor b answers the question "is the value of a different than the value of b"?
-            // now if they're the same, then our entire clause is satisified, so we reset the pureLiteral to what we had
+        if (assignment[sign * literal - 1] != null) {
+          if (!(Util.signToBoolean.get(sign) ^ assignment[sign * literal - 1])) {
+            // remember that a xor b answers the question "is the value of a different than
+            // the value of b"?
+            // now if they're the same, then our entire clause is satisified, so we reset
+            // the pureLiteral to what we had
             System.arraycopy(previousPureLiterals, 0, pureLiterals, 0, cnf.variables);
             break;
           }
           continue;
         }
         // now we know that our literal hasn't been assigned yet
-        if (pureLiterals[sign * literal - 1] == null){
+        if (pureLiterals[sign * literal - 1] == null) {
           // if this is the first time we have encountered it, store its sign
           pureLiterals[sign * literal - 1] = sign;
           continue;
-        };
+        }
+        ;
 
-        if (pureLiterals[sign*literal - 1] == -1 && sign == -1){
+        if (pureLiterals[sign * literal - 1] == -1 && sign == -1) {
           // if it's of negative sign and it's still of negative sign, we're ok
-          continue; 
+          continue;
         }
 
-        if (pureLiterals[sign*literal - 1] == 1 && sign == 1){
+        if (pureLiterals[sign * literal - 1] == 1 && sign == 1) {
           // same logic applies for postive sign
-          continue; 
+          continue;
         }
 
         // now otherwise, its either:
@@ -103,24 +107,24 @@ class DPLL {
         // - the stored sign was 1 but we got -1
         // - the stored sign was 0
         // in all cases, we can store 0
-        pureLiterals[sign*literal - 1] = 0;
+        pureLiterals[sign * literal - 1] = 0;
       }
     }
-    // after we've have done this, we should now get an answer to the question "is this literal a pure literal?" 
+    // after we've have done this, we should now get an answer to the question "is
+    // this literal a pure literal?"
     // in the form of the pureLiterals array
 
-    for (int i = 0; i < pureLiterals.length; i++){
-      if (pureLiterals[i] == null){
+    for (int i = 0; i < pureLiterals.length; i++) {
+      if (pureLiterals[i] == null) {
         continue;
       }
 
-      if (pureLiterals[i] == -1){
+      if (pureLiterals[i] == -1) {
         // if it contains pure literals of only negation in front, set it to false
         assignment[i] = false;
         changes.add(i + 1);
         hasPureLiteral = true;
-      }
-      else if(pureLiterals[i] == 1){
+      } else if (pureLiterals[i] == 1) {
         // same logic applies for the true assignment
         assignment[i] = true;
         changes.add(i + 1);
@@ -128,7 +132,8 @@ class DPLL {
       }
       // otherwise, do nothing
     }
-    // NOTE: it seems like if we encountered 2 pure literals in the same search, we would eliminate them in just this one call
+    // NOTE: it seems like if we encountered 2 pure literals in the same search, we
+    // would eliminate them in just this one call
     return hasPureLiteral;
   }
 
@@ -142,58 +147,58 @@ class DPLL {
       // first, we do try to find a new unitLiteral
       performedUnitPropagation = performUnitPropagation(cnf, assignment, changes);
       // now we do pure elimination
-      //performedPureElimination = performPureLiteralElimination(cnf, assignment, changes);
+      // performedPureElimination = performPureLiteralElimination(cnf, assignment,
+      // changes);
     } while (performedUnitPropagation || performedPureElimination);
     return changes;
   }
 
-
-
-  public static Integer pick(CNF cnf, Boolean[] assignment){
+  public static Integer pick(CNF cnf, Boolean[] assignment) {
     // returns the next literal to assign (follows 1st index as in DIMACS CNF)
     // if we return null, then it's all assigned
     // right now, just pick the first unassigned one we see
     /*
-    for (int i = 0; i < assignment.length; i++){
-      if (assignment[i] == null){
-        return i + 1;
-      }
-    }
-    return null;
-    */
-    
+     * for (int i = 0; i < assignment.length; i++){
+     * if (assignment[i] == null){
+     * return i + 1;
+     * }
+     * }
+     * return null;
+     */
+
     // we will now use the shortest clause heuristic
     ArrayList<Integer> shortestClause = null;
     Integer minUnassignedInClause = null;
     Integer lastNullLiteral = null;
-    // we will return the lastNullLiteral if we do find an unsatisified clause with null assignments
+    // we will return the lastNullLiteral if we do find an unsatisified clause with
+    // null assignments
 
-    for (ArrayList<Integer> clause: cnf.expression){
+    for (ArrayList<Integer> clause : cnf.expression) {
       Boolean satisified = false;
       Integer unassignedInClause = 0;
       Integer localLastNullLiteral = null;
-      for (Integer literal: clause){
+      for (Integer literal : clause) {
         Integer sign = Integer.signum(literal);
 
-        if (assignment[sign*literal - 1] == null){
-          localLastNullLiteral = sign*literal;
+        if (assignment[sign * literal - 1] == null) {
+          localLastNullLiteral = sign * literal;
           unassignedInClause++;
           continue;
         }
 
-        if (Util.evaluateLiteral(literal, assignment)){
+        if (Util.evaluateLiteral(literal, assignment)) {
           // no need to evaulate further if it's already satisified
           satisified = true;
           break;
         }
       }
 
-      if (satisified){
+      if (satisified) {
         continue;
       }
 
       // if it isn't satisifed, and the clause has a smaller size, then store it
-      if (shortestClause == null || unassignedInClause < minUnassignedInClause){
+      if (shortestClause == null || unassignedInClause < minUnassignedInClause) {
         shortestClause = clause;
         minUnassignedInClause = unassignedInClause;
         lastNullLiteral = localLastNullLiteral;
@@ -201,7 +206,8 @@ class DPLL {
     }
 
     if (lastNullLiteral == null) {
-      // if you can't assign anything, it might be that it's all satisified, however, to make this work with this architecture
+      // if you can't assign anything, it might be that it's all satisified, however,
+      // to make this work with this architecture
       // we want to return null only if we actually can't assign anymore stuff
       // so from here, we just assign the first null we see
       for (int i = 0; i < assignment.length; i++) {
@@ -214,8 +220,8 @@ class DPLL {
     return lastNullLiteral;
   }
 
-  public static void undo(Boolean[] assignment, ArrayList<Integer> changes){
-    for (Integer changedLiteral : changes){
+  public static void undo(Boolean[] assignment, ArrayList<Integer> changes) {
+    for (Integer changedLiteral : changes) {
       assignment[changedLiteral - 1] = null;
     }
   }
@@ -223,63 +229,73 @@ class DPLL {
   public static boolean dpll(CNF cnf, Boolean[] assignment) {
     // now first of all, we simplify
     ArrayList<Integer> changes = simplify(cnf, assignment);
-    //System.out.printf("simplified: %s\r\n", Arrays.toString(assignment));
+    // System.out.printf("simplified: %s\r\n", Arrays.toString(assignment));
 
     // detect contradictions early and satisifiability early
-    for (ArrayList<Integer> clause: cnf.expression){
+    for (ArrayList<Integer> clause : cnf.expression) {
       Boolean allFalse = true;
-      for (Integer literal: clause){
+      for (Integer literal : clause) {
         Integer sign = Integer.signum(literal);
-        if (assignment[sign*literal - 1] == null || Util.evaluateLiteral(literal, assignment)){
+        if (assignment[sign * literal - 1] == null || Util.evaluateLiteral(literal, assignment)) {
           allFalse = false;
           break;
         }
       }
-      if (allFalse){
-        // if we're here, then it's all false, thus, the entire branch will be unsatisifiable
+      if (allFalse) {
+        // if we're here, then it's all false, thus, the entire branch will be
+        // unsatisifiable
         undo(assignment, changes);
         return false;
       }
     }
 
-
-
     Integer chosenLiteral = pick(cnf, assignment);
-    if (chosenLiteral == null){
-      // if we can't choose a literal, then either it's because the formula is satisfied, or because 
+    if (chosenLiteral == null) {
+      // if we can't choose a literal, then either it's because the formula is
+      // satisfied, or because
       // if we have assigned all values, then simply evaluate it
       boolean assignmentResult = cnf.expression.stream().allMatch(
-        clause -> clause.stream().anyMatch(literal -> Util.evaluateLiteral(literal, assignment)));
+          clause -> clause.stream().anyMatch(literal -> Util.evaluateLiteral(literal, assignment)));
 
-      if (assignmentResult){
+      if (assignmentResult) {
         // if it's true, then we have found a satisifying assignment
-        return true; 
+        return true;
       }
 
-      // if we got an unsatisifiable assignment, then we have reached a deadend, and we must undo our changes and return false
-      undo(assignment, changes); 
+      // if we got an unsatisifiable assignment, then we have reached a deadend, and
+      // we must undo our changes and return false
+      undo(assignment, changes);
       return false;
     }
 
-    // TODO: add an end early condition when all clauses are satisified, or make sure that we don't perform any really redundant stuff (like, after all clauses are satisfied even though there are still unassigned variables, we hope that even though we still need to assign everything, we immediately terminate on the first branch)
-    
+    // TODO: add an end early condition when all clauses are satisified, or make
+    // sure that we don't perform any really redundant stuff (like, after all
+    // clauses are satisfied even though there are still unassigned variables, we
+    // hope that even though we still need to assign everything, we immediately
+    // terminate on the first branch)
+
     changes.add(chosenLiteral);
-    // now if we still have some unassigned variables left, then we take the chosen literal, assign it a value and see what happens
+    // now if we still have some unassigned variables left, then we take the chosen
+    // literal, assign it a value and see what happens
     assignment[chosenLiteral - 1] = true;
     Boolean leftResult = dpll(cnf, assignment);
-    if (leftResult){
+    if (leftResult) {
       // if it's satisifed, then return true
       return true;
     }
     // if its false, try again but with a true assignment instead
     assignment[chosenLiteral - 1] = false;
     Boolean rightResult = dpll(cnf, assignment);
-    if (rightResult){
+    if (rightResult) {
       return true;
     }
-    // now if both branches are unsatisifiable, then the main branch is unsatisifiable
-    // NOTE: notice that when its unsatisifiable, we undo everything so that when the recusrive call returns, the assignment array would look unchanged
-    // however, when we do get a satisifying assignment, we don't undo, thus, the assignment array will contain the assignment that makes the formula satisifiable
+    // now if both branches are unsatisifiable, then the main branch is
+    // unsatisifiable
+    // NOTE: notice that when its unsatisifiable, we undo everything so that when
+    // the recusrive call returns, the assignment array would look unchanged
+    // however, when we do get a satisifying assignment, we don't undo, thus, the
+    // assignment array will contain the assignment that makes the formula
+    // satisifiable
     undo(assignment, changes);
     return false;
   }
