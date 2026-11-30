@@ -1,7 +1,8 @@
 # Links
 
+- [report pdf](./report/main.pdf)
 - [GitHub link here](https://github.com/DSA-COSC-251-FALL-2026-GROUP-5/boolean-satisifiability-project)
-- [Video link]()
+- [Video link](https://youtu.be/U-f74idtDv0)
 
 # Programming language
 

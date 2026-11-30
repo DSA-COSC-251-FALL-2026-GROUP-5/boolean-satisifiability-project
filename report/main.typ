@@ -121,7 +121,7 @@ The SAT problem was the first problem proven to be NP-Complete by the Cook-Levin
 
 The reason why we're interested in the SAT problem is because it can be stated as the most generic NP-Complete problem. And since every problem in NP-complete can be converted from one to another#footnote[A problem is NP-hard if all problems in NP can be reduced into it. A problem is NP-Complete if it is both in NP and in NP-hard. Thus, a consequence of the definition of NP-Completeness is that for every pair of problems that are NP-complete, they can all be reduced to one another.], if we can solve SAT efficiently, and we can convert other problems into SAT in polynomial time as well, then we would be able to solve the problem we started with relatively efficiently.
 
-In that sense, a SAT solver could act as a generic black box solver for many different NP-complete problems. Once you have figured out a way to solve SAT relatively efficiently, we could then reuse the same machinery to solve other NP-complete problems without having to write specific algorithms that particular NP-complete problem. And if the SAT solver is really efficient, converting an NP-complete problem into SAT and letting the efficient SAT solver solve it might be one of the more optimal ways to get a solution to your problem quickly.
+In that sense, a SAT solver could act as a generic black box solver for many different NP-complete problems. Once you have figured out a way to solve SAT relatively efficiently, we could then reuse the same machinery to solve other NP-complete problems without having to write specific algorithms for that particular NP-complete problem. And if the SAT solver is really efficient, converting an NP-complete problem into SAT and letting the efficient SAT solver solve it might be one of the more optimal ways to get a solution to your problem quickly.
 
 We will give 3 examples of problems that can be expressed in SAT
 
@@ -129,7 +129,7 @@ We will give 3 examples of problems that can be expressed in SAT
 
 Suppose that we have a boolean function $f:bb(B)^n -> bb(B)$ and another boolean function $g:bb(B)^n -> bb(B)$.
 
-And practically, we imagine that the function $f$ is very lengthy with many operations, while $g$ is a lot simpler.
+And practically, we imagine that the function $f$ is very lengthy with many operations, while $g$ is a somewhat simpler.
 
 We might want to ask, is $f(bold(x)) equiv g(bold(x))$?
 
@@ -147,7 +147,7 @@ $
 
 === K-Coloring <k-coloring-to-sat>
 
-The K-Coloring problem ask that given a set of vertices $V$, a set of edges $E$, and a set of colors $C$, we want to construct a coloring function $c: V -> C$ with the constraint that $forall (v_1, v_2) in E, c(v_1) != c(v_2)$.
+The K-Coloring problem asks, given a set of vertices $V$, a set of edges $E$, and a set of colors $C$, we want to construct a coloring function $c: V -> C$ with the constraint that $forall (v_1, v_2) in E, c(v_1) != c(v_2)$.
 
 This problem can be encoded into SAT using boolean variables:
 
@@ -155,12 +155,12 @@ $
 x_(v, c) "for" v in V, c in C
 $
 
-Which can be interpreted by saying $x_(v, c) = 1$ when we color vertex $v$ with color $c$. Our final boolean function $f: bb(B)^(|V|dot|C|) -> bb(B)$ is then interpreted as "when $f$ evaluates to true, this particular assignment of colors to vertices satisfies all of our constraint".
+Which can be interpreted by saying, $x_(v, c) = 1$ when we color vertex $v$ with color $c$. Our final boolean function $f: bb(B)^(|V|dot|C|) -> bb(B)$ is then interpreted as "when $f$ evaluates to true, this particular assignment of colors to vertices satisfies all of our constraints".
 
 Our constraint $f(bold(x))$ is the conjunction of these sub-constraints:
 
 - for every vertex, we must assign exactly one color. This can be broken down as 2 conditions that must hold together:
-  - for every vertex, at least one color must be assigned. $forall v in V, exists c in C x_(v, c)$
+  - for every vertex, at least one color must be assigned. $forall v in V, exists c in C , x_(v, c)$
   - for every vertex, at most one color must be assigned. $forall v in V, and.big_(c_l, c_r in C and (c_l < c_r)) (not x_(v,c_l) or not x_(v, c_r))$
 - for every edge, a color must never be assigned to both vertices belonging to an edge. $forall (v_1, v_2) in E, forall c in C, not x_(v_1, c) or not x_(v_2, c)$
 
@@ -181,10 +181,10 @@ $
 Our constraints as a boolean function $f(bold(x))$ is the conjunction of the following constraint:
 
 - for every cell, we must assign exactly one digit. This can similarly be broken down into the conjunction of 2 constraints:
-  - for every cell, at least one digit must be assigned. $forall r in R, forall c in C, exists d in D x_(r, c, d)$
+  - for every cell, at least one digit must be assigned. $forall r in R, forall c in C, exists d in D, x_(r, c, d)$
   - for every cell, at most one digit must be assigned. $forall r in R, forall c in C, and.big_(d_l, d_r in D and (d_l < d_r)) (not x_(r,c,d_l) or not x_(r,c,d_r))$
-- every digit must be assigned at least once in every row. $forall r in R, forall d in D, exists c in C x_(r, c, d)$
-- every digit must be assigned at least once in every column. $forall c in C, forall d in D, exists r in R x_(r, c, d)$
+- every digit must be assigned at least once in every row. $forall r in R, forall d in D, exists c in C, x_(r, c, d)$
+- every digit must be assigned at least once in every column. $forall c in C, forall d in D, exists r in R, x_(r, c, d)$
 - every digit must appear at least once in every sub-square. Suppose that I have the set of sub-square $S$ which contains sets of coordinates of a particular sub-square. $forall s in S, forall d in D, exists (r, c) in s, x_(r, c, d)$
 
 Now this is in fact a completely valid encoding of sudoku, however, this program won't complete in time for the DPLL algorithm without these particular redundant constraint:
@@ -198,7 +198,7 @@ Now this is in fact a completely valid encoding of sudoku, however, this program
 
 The difficulty of the problem is that the naive approach to answering this problem requires that you check all possible assignments $forall x in bb(B)^n$ for a boolean function with $n$ variables. Since $|bb(B)| = 2$, this means: $|bb(B)^n| = 2^n$. If it takes $O(l)$ time to evaluate a boolean function with $l$ number of literals, then the worst case time complexity would be $O(l dot 2^n)$.
 
-In terms time complexity, it is extremely hard to improve it. This was known as the Exponential Time Hypothesis (ETH), which stated that 3-SAT (SAT written in conjunctive normal form with 3 literal clauses) cannot be solved in sub-exponential time (that is, in terms of theoretical time complexity, it doesn't get significantly better than the naive approach). It seems however that recently, OpenAI has claimed to have shown that ETH is false, by formulating an alternate algorithm for 3-SAT that has a sub-exponential time complexity @exponentialTimeHypothesis2026. Nonetheless, the proof must still be validated and checked further by experts.
+In terms time complexity, it is extremely hard to improve it. This was known as the Exponential Time Hypothesis (ETH), which stated that 3-SAT (SAT written in conjunctive normal form with 3 literal clauses) cannot be solved in sub-exponential time (that is, in terms of theoretical time complexity, it doesn't get significantly better than the naive approach). It seems however that recently, OpenAI has claimed to have shown that ETH is false, by formulating an alternate algorithm for 3-SAT that has a sub-exponential time complexity @exponentialTimeHypothesis2026. Nonetheless, the proof must still be validated and further checked by experts.
 
 = Solution
 
@@ -282,6 +282,7 @@ Thus, our search tree gets reduced to:
     node-inset: 4pt
   )[
     - Start
+      - $times$
       - $x_1 = 1$
         - $x_2 = 0$
           - $x_3 = 0$
@@ -349,7 +350,7 @@ Why would this be helpful? Because if we knew that this is true, then working on
 
 Now we to prove this _if and only if_ statement, we must prove it in the forward direction, and the reverse direction.
 
-For the forward direction we first assume that $f(bold(y), x_i) "is satisfiable"$. Because $f(bold(y), x_i)$ is satisfiable, this also means $f_0(bold(y)) and f_1(bold(y), x_i)$ is satisfiable. Now, what it means for something to be satisfiable is when there exists $bold(y) in bb(B)^(n - 1)$, and $x_i in bb(B)$ in order to make the whole $f(bold(y), x_i) = 1$. Now since we assumed that to be the case, then clearly that particular assignment would also make $f_0(bold(y)) = 1$ and $f_1(bold(y), x_i) = 1$. Thus it is implied that $f_0(bold(y)) = 1$ for that particular assignment, making $f_0(bold(y))$ satisfiable.
+For the forward direction we first assume that $f(bold(y), x_i) "is satisfiable"$. Because $f(bold(y), x_i)$ is satisfiable, this also means $f_0(bold(y)) and f_1(bold(y), x_i)$ is satisfiable. Now, what it means for something to be satisfiable is when there exists $bold(y) in bb(B)^(n - 1)$, and $x_i in bb(B)$ in order to make the whole $f(bold(y), x_i) = 1$. Since we assumed that to be the case, then clearly that particular assignment would also make $f_0(bold(y)) = 1$ and $f_1(bold(y), x_i) = 1$. Thus it is implied that $f_0(bold(y)) = 1$ for that particular assignment, making $f_0(bold(y))$ satisfiable.
 
 For the reverse direction, we assume that $f_0(bold(y))$ is satisfiable. Now when we choose $x_i = 1$, it automatically makes $f_1(bold(y), x_i) = x_i or g(bold(y)) = 1$. This makes $f_1(bold(y), x_i)$ satisfiable. Because both $f_0(bold(y))$ and $f_1(bold(y), x_i)$ is satisfiable, putting the two pieces together gives you $f_0(bold(y)) and f_1(bold(y), x_i) = f(bold(y), x_i)$ is satisfiable $qed$.
 
@@ -469,9 +470,9 @@ Brute force could solve `uf20-91` instances, however, could not finish `uf50-218
   caption: [time trial results written in $mu plus.minus sigma$ seconds],
 )<time-trial-results>
 
-DPLL hits a wall at `uf175-753` instances, where it took `11m25.264s` to complete `uf175-01.cnf.`, meaning that it would take approximately `19h` to finish the whole dataset of size 100. Kissat has no problem with that dataset, completing it in $5.42 times 10^(-3) plus.minus 1.48 times 10^(-2)$ seconds. Also, strangely enough, Kissat's time to solve doesn't necessary increase with input size, even though we have a strictly increasing trend with the DPLL algorithm.
+DPLL hits a wall at `uf175-753` instances, where it took `11m25.264s` to complete `uf175-01.cnf.`, meaning that it would take approximately `19h` to finish the whole dataset of size 100. Kissat has no problem with that dataset, completing it in $5.42 times 10^(-3) plus.minus 1.48 times 10^(-2)$ seconds. Also, strangely enough, Kissat's time to solve doesn't necessary increase with input size (for this particular range), even though we have a strictly increasing trend with the DPLL algorithm.
 
-Notice that our Sudoku instance contains $729$ variables, and at least $11988$ clauses, however, our DPLL algorithm can handle that relatively quickly. This suggests that whether our program can evaluate a SAT instance quickly not only depends on the number of variables, but also the structure of our SAT instance as well. If our SAT instance have many simplifications, our algorithm would then be able to complete the problem in a reasonable amount of time. In section @sudoku-to-sat, we mentioned that the constraint that at most one digit must be present in every row, column, and sub-square is redundant because it has been implied by the _at least one_ constraint. Regardless, if we disregard that constraint, Kissat would still be able to solve it, however, our DPLL algorithm could no longer solve it in a reasonable amount of time because the structure wasn't well suited to the simplifications that DPLL makes.
+Notice that our Sudoku instance contains $729$ variables, and at least $11988$ clauses, however, our DPLL algorithm can handle that relatively quickly. This suggests that whether our program can evaluate a SAT instance quickly not only depends on the number of variables, but also the structure of our SAT instance as well. If our SAT instance have many simplifications, our algorithm would then be able to complete the problem in a reasonable amount of time. In section @sudoku-to-sat, we mentioned that the constraint that at most one digit must be present in every row, column, and sub-square is redundant because it has been implied by the _at least one_ constraint. If we discarded that constraint, Kissat would still be able to solve it, however, our DPLL algorithm could no longer solve it in a reasonable amount of time because the structure wasn't well suited to the simplifications that DPLL makes.
 
 This means that the DPLL algorithm is an improvement over the brute force approach, as it allows us to solve bigger problems that brute force search could not handle, such as the $9 times 9$ sudoku grid, or even to figure out whether the provincial map of Cambodia is 3-colourable.
 
